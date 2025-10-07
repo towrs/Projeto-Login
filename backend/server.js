@@ -24,9 +24,31 @@ const consultarUsuarios = ()=>{
 }
 
 //Função para gravar dados no arquivo usuarios
-const salvarUsuario =(users)=>{
+const salvarUsuarios =(users)=>{
     fs.writeFileSync(localUsuarios,JSON.stringify(users,null,2))
 }
+
+//Rota Register
+
+app.post("/register", async(req,res)=>{
+    //destruct- passando os parametros que serão utilizados na requisição
+    const {email,senha}=req.body
+    if(!email || !senha){
+        return res.status(400).json({message:"email e senha inválidas"})
+    }
+
+    const users =consultarUsuarios();
+    if(users.find(user=>user.email === email))
+        return res.status(400).json({message:"email ja cadastrado"})
+})
+
+//criando a criptografia
+const hashSenha = await bcrypt.hash(senha,10);
+const novoUsuario = {id:Date.now(),email, senha:hashSenha};
+users.push(novoUsuario);
+salvarUsuarios(users);
+
+res.status(201).json({message:"Usuario registrado com sucesso"})
 
 app.listen(port,()=> {
     console.log(`Servidor rodando na port http://localhost:${port}`)
