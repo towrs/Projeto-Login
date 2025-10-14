@@ -4,7 +4,7 @@ const path = require("path");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
-const { json } = require("stream/consumers");
+
 
 const app = express();
 const port = 5001;
@@ -27,6 +27,25 @@ const consultarUsuarios = ()=>{
 const salvarusuarios = (users)=>{
     fs.writeFileSync(localUsuarios,JSON.stringify(users,null,2))
 }
+
+
+// ROTA LOGIN
+
+app.post("/login", async(req,res)=>{
+    const {email,senha}= req.body;
+    const users = consultarUsuarios();
+    const user =users.find(user=>user.email ===email)
+
+    if(!user){
+        return res.status(400).json({message:"Usuário/senha inválidos"})
+    }
+    const hashSenha = await bcrypt.compare(senha,user.senha);
+    if(!hashSenha){
+       return res.status(400).json({message:"senha inválida"})
+    }
+    const token = jwt.sign({id:user.id,email:user.email},SECRET_KEY,{expiresIn: "2m"});
+    res.json({message:"Login realizado com sucesso", token})
+})
 
 //ROTA REGISTER
 app.post("/register", async(req,res)=>{
